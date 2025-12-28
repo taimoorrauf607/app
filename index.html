@@ -12,161 +12,173 @@
 </head>
 
 <body>
-    <div class="container">
-        <div class="header-container">
-            <div class="logo-title">
-                <img src="favicon.svg" alt="Logo" class="header-logo">
-                <h1>Crypto Portfolio Tracker</h1>
-            </div>
-            <button onclick="toggleTheme()" class="theme-toggle-btn" id="themeToggle">
-                <span id="themeEmoji">🌙</span>
-                <span id="themeLabel">Dark Mode</span>
-            </button>
-        </div>
+    <div class="container animate-fade">
+        <header class="main-nav">
+            <div class="nav-container">
+                <div class="logo-title">
+                    <img src="favicon.svg" alt="Logo" class="header-logo">
+                    <h1>Crypto Tracker</h1>
+                </div>
+                <div class="nav-links">
 
-        <!-- Navigation Bar -->
-        <nav class="main-nav">
-            <div class="nav-links">
-                <a href="#overview">Overview</a>
-                <a href="#analytics">Analytics</a>
-                <a href="#management">Management</a>
-                <a href="#portfolio">Portfolio</a>
+                    <a href="#overview">Overview</a>
+                    <a href="#analytics">Analytics</a>
+                    <a href="#management">Management</a>
+                    <a href="#portfolio">Portfolio</a>
+                </div>
+                <button onclick="toggleTheme()" class="theme-toggle-btn" id="themeToggle">
+                    <span id="themeEmoji">🌙</span>
+                    <span id="themeLabel">Dark Mode</span>
+                </button>
             </div>
-        </nav>
+        </header>
 
-        <!-- Add Coin Form -->
-        <div class="form-section" id="management">
-            <div class="section-header">
-                <h2>Add New Asset</h2>
+        <div class="content-wrapper">
+            <!-- Add Coin Form -->
+            <div class="form-section reveal-section" id="management">
+                <div class="section-header">
+                    <h2>Add New Asset</h2>
+                </div>
+                <form id="coinForm">
+                    <div>
+                        <label class="card-label">Coin Name</label>
+                        <input type="text" id="coinName" placeholder="e.g. Bitcoin" required>
+                    </div>
+                    <div>
+                        <label class="card-label">Purchase Price ($)</label>
+                        <input type="number" id="purchasePrice" placeholder="0.00" step="any" required
+                            oninput="calculateSync('price')">
+                    </div>
+                    <div>
+                        <label class="card-label">Holdings (Crypto)</label>
+                        <input type="number" id="shares" placeholder="0.0000" step="any" required
+                            oninput="calculateSync('shares')">
+                    </div>
+                    <div>
+                        <label class="card-label">Investment ($)</label>
+                        <input type="number" id="investmentInput" placeholder="0.00" step="any" required
+                            oninput="calculateSync('investment')">
+                    </div>
+                    <div>
+                        <label class="card-label">Live Price ($)</label>
+                        <input type="number" id="currentPrice" placeholder="0.00" step="any" required>
+                    </div>
+                    <div>
+                        <label class="card-label">Purchase Date</label>
+                        <input type="date" id="purchaseDate" required>
+                    </div>
+                    <button type="submit">Add Asset</button>
+                </form>
             </div>
-            <form id="coinForm">
-                <div>
-                    <label class="card-label">Coin Name</label>
-                    <input type="text" id="coinName" placeholder="e.g. Bitcoin" required>
-                </div>
-                <div>
-                    <label class="card-label">Purchase Price ($)</label>
-                    <input type="number" id="purchasePrice" placeholder="0.00" step="any" required
-                        oninput="calculateSync('price')">
-                </div>
-                <div>
-                    <label class="card-label">Holdings (Crypto)</label>
-                    <input type="number" id="shares" placeholder="0.0000" step="any" required
-                        oninput="calculateSync('shares')">
-                </div>
-                <div>
-                    <label class="card-label">Investment ($)</label>
-                    <input type="number" id="investmentInput" placeholder="0.00" step="any" required
-                        oninput="calculateSync('investment')">
-                </div>
-                <div>
-                    <label class="card-label">Live Price ($)</label>
-                    <input type="number" id="currentPrice" placeholder="0.00" step="any" required>
-                </div>
-                <div>
-                    <label class="card-label">Purchase Date</label>
-                    <input type="date" id="purchaseDate" required>
-                </div>
-                <button type="submit">Add Asset</button>
-            </form>
-        </div>
 
-        <!-- Filter Bar -->
-        <div class="filter-bar">
-            <div class="filter-group search-group">
-                <label>Search coins...</label>
-                <div class="input-with-icon">
-                    <svg class="icon search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            <!-- Filter Bar -->
+            <div class="filter-bar reveal-section">
+                <div class="filter-group search-group">
+                    <label>Search coins...</label>
+                    <div class="input-with-icon">
+                        <svg class="icon search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                        <input type="text" id="searchInput" placeholder="Search by name..." oninput="filterTable()">
+                    </div>
+                </div>
+
+                <div class="filter-group select-group">
+                    <label>Filter & Sort</label>
+                    <select id="coinFilter" onchange="filterTable()">
+                        <option value="all">All Assets</option>
+                        <option value="pl_positive">Positive P/L (%)</option>
+                        <option value="pl_negative">Negative P/L (%)</option>
+                        <option disabled>──────────</option>
+                        <option value="pl_high">Sort: Highest P/L %</option>
+                        <option value="pl_low">Sort: Lowest P/L %</option>
+                        <option disabled>──────────</option>
+                    </select>
+                </div>
+
+                <div class="filter-action">
+                    <svg class="icon action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                         stroke-width="2">
-                        <circle cx="11" cy="11" r="8"></circle>
-                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        <line x1="4" y1="6" x2="20" y2="6"></line>
+                        <line x1="7" y1="12" x2="17" y2="12"></line>
+                        <line x1="10" y1="18" x2="14" y2="18"></line>
                     </svg>
-                    <input type="text" id="searchInput" placeholder="Search by name..." oninput="filterTable()">
                 </div>
             </div>
 
-            <div class="filter-group select-group">
-                <label>Filter & Sort</label>
-                <select id="coinFilter" onchange="filterTable()">
-                    <option value="all">All Assets</option>
-                    <option value="pl_positive">Positive P/L (%)</option>
-                    <option value="pl_negative">Negative P/L (%)</option>
-                    <option disabled>──────────</option>
-                    <option value="pl_high">Sort: Highest P/L %</option>
-                    <option value="pl_low">Sort: Lowest P/L %</option>
-                    <option disabled>──────────</option>
-                </select>
-            </div>
-
-            <div class="filter-action">
-                <svg class="icon action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <line x1="4" y1="6" x2="20" y2="6"></line>
-                    <line x1="7" y1="12" x2="17" y2="12"></line>
-                    <line x1="10" y1="18" x2="14" y2="18"></line>
-                </svg>
-            </div>
-        </div>
-
-        <!-- Dashboard Summary -->
-        <div class="dashboard" id="overview">
-            <div class="card">
-                <span class="card-label">Total Investment</span>
-                <span class="card-value">$<span id="totalInvestment">0.00</span></span>
-            </div>
-            <div class="card">
-                <span class="card-label">Current Value</span>
-                <span class="card-value">$<span id="currentValue">0.00</span></span>
-            </div>
-            <div class="card">
-                <span class="card-label">Total Profit/Loss</span>
-                <span class="card-value"><span id="totalPL">0.00</span> (<span id="totalPLPercent">0.00</span>%)</span>
-            </div>
-        </div>
-
-        <!-- Charts Section -->
-        <div class="charts-grid" id="analytics">
-            <div class="chart-card">
-                <h3>Portfolio Allocation</h3>
-                <div class="chart-container">
-                    <canvas id="allocationChart"></canvas>
+            <!-- Dashboard Summary -->
+            <div class="dashboard reveal-section" id="overview">
+                <div class="card">
+                    <span class="card-label">Total Investment</span>
+                    <span class="card-value">$<span id="totalInvestment">0.00</span></span>
+                </div>
+                <div class="card">
+                    <span class="card-label">Current Value</span>
+                    <span class="card-value">$<span id="currentValue">0.00</span></span>
+                </div>
+                <div class="card">
+                    <span class="card-label">Total Profit/Loss</span>
+                    <span class="card-value"><span id="totalPL">0.00</span> (<span
+                            id="totalPLPercent">0.00</span>%)</span>
                 </div>
             </div>
-            <div class="chart-card">
-                <h3>Portfolio Value Over Time</h3>
-                <div class="chart-container">
-                    <canvas id="valueTrendChart"></canvas>
+
+            <!-- Charts Section -->
+            <div class="charts-grid reveal-section" id="analytics">
+                <div class="chart-card">
+                    <h3>Portfolio Allocation</h3>
+                    <div class="chart-container">
+                        <canvas id="allocationChart"></canvas>
+                    </div>
+                </div>
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3>Portfolio Trend</h3>
+                        <div class="chart-filters" id="timeFilters">
+                            <button class="filter-chip active" data-range="all">All</button>
+                            <button class="filter-chip" data-range="1Y">1Y</button>
+                            <button class="filter-chip" data-range="6M">6M</button>
+                            <button class="filter-chip" data-range="1M">1M</button>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="valueTrendChart"></canvas>
+                    </div>
                 </div>
             </div>
+
         </div>
 
-    </div>
-
-    <!-- Portfolio Table -->
-    <div class="table-wrapper" id="portfolio">
-        <table id="portfolioTable">
-            <thead>
-                <tr>
-                    <th onclick="sortTable(0)">Coin</th>
-                    <th onclick="sortTable(1)">Weight %</th>
-                    <th onclick="sortTable(2)">Avg. Price</th>
-                    <th onclick="sortTable(3)">Live Price</th>
-                    <th onclick="sortTable(4)"># of shares</th>
-                    <th onclick="sortTable(5)">Date</th>
-                    <th onclick="sortTable(6)">Investment</th>
-                    <th onclick="sortTable(7)">Current Value</th>
-                    <th onclick="sortTable(8)">P/L ($)</th>
-                    <th onclick="sortTable(9)">P/L (%)</th>
-                    <th>Actions</th>
-                </tr>
-            </thead>
-            <tbody></tbody>
-        </table>
-    </div>
-
-    </div>
+        <!-- Portfolio Table -->
+        <div class="table-wrapper reveal-section" id="portfolio">
+            <table id="portfolioTable">
+                <thead>
+                    <tr>
+                        <th onclick="sortTable(0)">Coin</th>
+                        <th onclick="sortTable(1)">Weight %</th>
+                        <th onclick="sortTable(2)">Avg. Price</th>
+                        <th onclick="sortTable(3)">Live Price</th>
+                        <th onclick="sortTable(4)"># of shares</th>
+                        <th onclick="sortTable(5)">Date</th>
+                        <th onclick="sortTable(6)">Investment</th>
+                        <th onclick="sortTable(7)">Current Value</th>
+                        <th onclick="sortTable(8)">P/L ($)</th>
+                        <th onclick="sortTable(9)">P/L (%)</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div> <!-- table-wrapper end -->
+    </div> <!-- content-wrapper end -->
+    </div> <!-- container end -->
 
     <script>
         let portfolio = JSON.parse(localStorage.getItem('cryptoPortfolio')) || [];
+        let historicalData = JSON.parse(localStorage.getItem('cryptoHistoricalSnapshots')) || [];
+        let currentRange = 'all';
         const tableBody = document.querySelector('#portfolioTable tbody');
         const totalInvestmentEl = document.getElementById('totalInvestment');
         const currentValueEl = document.getElementById('currentValue');
@@ -339,7 +351,31 @@
             totalPLPercentEl.textContent = totalPLPercent;
 
             updateFilterOptions();
+            updateHistoricalData(totalInvestment, totalCurrent);
             updateCharts(portfolio, totalCurrent);
+        }
+
+        function updateHistoricalData(totalInvestment, totalValue) {
+            const now = new Date();
+            const today = now.toISOString().split('T')[0];
+
+            // Check if we already have an entry for today
+            const lastEntry = historicalData[historicalData.length - 1];
+            if (lastEntry && lastEntry.date === today) {
+                lastEntry.investment = totalInvestment.toFixed(2);
+                lastEntry.value = totalValue.toFixed(2);
+            } else {
+                historicalData.push({
+                    date: today,
+                    investment: totalInvestment.toFixed(2),
+                    value: totalValue.toFixed(2)
+                });
+            }
+
+            // Keep only the last 30 entries for historical accuracy
+            if (historicalData.length > 30) historicalData.shift();
+
+            localStorage.setItem('cryptoHistoricalSnapshots', JSON.stringify(historicalData));
         }
 
         function initCharts() {
@@ -397,24 +433,49 @@
             valueTrendChart = new Chart(ctxTrend, {
                 type: 'line',
                 data: {
-                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
-                    datasets: [{
-                        label: 'Portfolio Value',
-                        data: [],
-                        borderColor: '#58a6ff',
-                        backgroundColor: 'rgba(88, 166, 255, 0.1)',
-                        fill: true,
-                        tension: 0.4,
-                        pointBackgroundColor: '#58a6ff',
-                        pointBorderColor: '#fff',
-                        pointHoverRadius: 6
-                    }]
+                    labels: [],
+                    datasets: [
+                        {
+                            label: 'Portfolio Value',
+                            data: [],
+                            borderColor: '#58a6ff',
+                            backgroundColor: 'rgba(88, 166, 255, 0.1)',
+                            fill: true,
+                            tension: 0.4,
+                            pointBackgroundColor: '#58a6ff',
+                            pointBorderColor: '#fff',
+                            pointHoverRadius: 6
+                        },
+                        {
+                            label: 'Total Investment',
+                            data: [],
+                            borderColor: '#8b949e',
+                            borderDash: [5, 5],
+                            backgroundColor: 'transparent',
+                            fill: false,
+                            tension: 0.4,
+                            pointBackgroundColor: '#8b949e',
+                            pointBorderColor: '#fff',
+                            pointHoverRadius: 4
+                        }
+                    ]
                 },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
                     plugins: {
-                        legend: { display: false }
+                        legend: {
+                            display: true,
+                            position: 'top',
+                            labels: {
+                                color: getComputedStyle(document.documentElement).getPropertyValue('--text-secondary').trim(),
+                                boxWidth: 12,
+                                boxHeight: 12,
+                                padding: 15,
+                                font: { size: 11 }
+                            }
+                        },
+                        datalabels: { display: false }
                     },
                     scales: {
                         y: {
@@ -445,15 +506,61 @@
             allocationChart.data.datasets[0].data = data;
             allocationChart.update();
 
-            // Update Trend Chart (Generating realistic-looking dummy data based on totalValue)
-            // In a real app, this would come from historical snapshots
-            const factor = totalValue / 12;
-            const dummyTrend = [0.4, 0.5, 0.48, 0.55, 0.62, 0.7, 0.68, 0.75, 0.85, 0.82, 0.9, 1.0]
-                .map(v => (v * totalValue).toFixed(2));
+            // Update Trend Chart with REAL historical data & Filtering
+            const filteredData = getFilteredHistoricalData(currentRange);
 
-            valueTrendChart.data.datasets[0].data = dummyTrend;
+            if (filteredData.length > 0) {
+                valueTrendChart.data.labels = filteredData.map(d => d.label);
+                valueTrendChart.data.datasets[0].data = filteredData.map(d => d.value);
+                valueTrendChart.data.datasets[1].data = filteredData.map(d => d.investment);
+            } else {
+                valueTrendChart.data.labels = ['No Data'];
+                valueTrendChart.data.datasets[0].data = [0];
+                valueTrendChart.data.datasets[1].data = [0];
+            }
             valueTrendChart.update();
         }
+
+        function getFilteredHistoricalData(range) {
+            if (historicalData.length === 0) return [];
+
+            const now = new Date();
+            let startDate = new Date(0); // Default for 'all'
+
+            if (range === '1M') startDate = new Date(now.setDate(now.getDate() - 30));
+            else if (range === '6M') startDate = new Date(now.setMonth(now.getMonth() - 6));
+            else if (range === '1Y') startDate = new Date(now.setFullYear(now.getFullYear() - 1));
+
+            let filtered = historicalData.filter(h => new Date(h.date) >= startDate);
+
+            // Group by month if range is 1Y or All and we have many points
+            if ((range === '1Y' || range === 'all') && filtered.length > 45) {
+                const months = {};
+                filtered.forEach(h => {
+                    const monthKey = h.date.substring(0, 7); // YYYY-MM
+                    if (!months[monthKey]) months[monthKey] = h;
+                    else months[monthKey] = h; // Keep the latest for each month
+                });
+                filtered = Object.values(months);
+            }
+
+            // Map to chart format
+            return filtered.map(h => ({
+                label: new Date(h.date).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }),
+                value: h.value,
+                investment: h.investment || h.value
+            }));
+        }
+
+        // Add filter listeners
+        document.querySelectorAll('.filter-chip').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.filter-chip').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentRange = btn.dataset.range;
+                calculateAndRender();
+            });
+        });
 
         document.getElementById('coinForm').addEventListener('submit', (e) => {
             e.preventDefault();
@@ -477,6 +584,19 @@
         }
         initCharts();
         calculateAndRender();
+
+        // Reveal animations on scroll
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.reveal-section').forEach(section => {
+            revealObserver.observe(section);
+        });
 
         // Sort table
         function sortTable(n) {

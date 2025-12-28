@@ -55,16 +55,23 @@ body {
 }
 
 .container {
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    padding: 0;
+}
+
+.content-wrapper {
     max-width: 1200px;
     margin: 0 auto;
+    padding: 0 24px;
 }
 
 /* TYPOGRAPHY */
 h1 {
-    font-size: 2.5rem;
+    font-size: 2rem;
     font-weight: 700;
-    text-align: center;
-    margin-bottom: 40px;
+    margin: 0;
     letter-spacing: -0.02em;
     background: linear-gradient(135deg, #fff 0%, #8b949e 100%);
     -webkit-background-clip: text;
@@ -136,21 +143,32 @@ h2 {
 /* NAVIGATION BAR */
 .main-nav {
     position: sticky;
-    top: 20px;
-    z-index: 100;
-    margin-bottom: 40px;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+    margin-bottom: 24px;
     background: var(--card-bg);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border: 1px solid var(--glass-border);
-    border-radius: 12px;
-    padding: 12px 24px;
-    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border-bottom: 1px solid var(--glass-border);
+    padding: 8px 0;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+    width: 100%;
+}
+
+.nav-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
 }
 
 .nav-links {
     display: flex;
-    justify-content: center;
     gap: 32px;
 }
 
@@ -158,10 +176,10 @@ h2 {
     color: var(--text-secondary);
     text-decoration: none;
     font-weight: 500;
-    font-size: 0.95rem;
-    transition: all 0.3s ease;
-    padding: 4px 8px;
-    border-radius: 6px;
+    font-size: 0.875rem;
+    transition: all 0.2s ease;
+    padding: 6px 12px;
+    border-radius: 8px;
 }
 
 .nav-links a:hover {
@@ -183,18 +201,20 @@ h2 {
 
 .card {
     background: var(--card-bg);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
     border: 1px solid var(--glass-border);
-    border-radius: 16px;
-    padding: 32px;
-    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease, border-color 0.3s ease;
+    border-radius: 20px;
+    padding: 24px;
+    transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
     display: flex;
     flex-direction: column;
     gap: 8px;
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.05);
+    position: relative;
+    overflow: hidden;
 }
 
-:root.light-theme .card,
 :root.light-theme .chart-card,
 :root.light-theme .table-wrapper,
 :root.light-theme #coinForm {
@@ -241,12 +261,47 @@ h2 {
 }
 
 .chart-card h3 {
+    margin: 0;
     font-size: 1.1rem;
-    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.chart-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
     margin-bottom: 20px;
+}
+
+.chart-filters {
+    display: flex;
+    gap: 8px;
+    background: rgba(88, 166, 255, 0.05);
+    padding: 4px;
+    border-radius: 10px;
+    border: 1px solid var(--glass-border);
+}
+
+.filter-chip {
+    background: transparent;
+    border: none;
+    padding: 4px 12px;
+    border-radius: 6px;
     color: var(--text-secondary);
-    text-align: center;
-    width: 100%;
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.filter-chip:hover {
+    color: var(--text-primary);
+}
+
+.filter-chip.active {
+    background: var(--accent-color);
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(88, 166, 255, 0.3);
 }
 
 .chart-container {
@@ -309,19 +364,25 @@ h2 {
     flex-shrink: 0;
 }
 
-.filter-bar input,
 .filter-bar select {
-    background: transparent;
-    border: none;
-    padding: 8px 0;
+    background: var(--bg-color);
+    border-radius: 8px;
+    padding: 8px 12px;
     color: var(--text-primary);
     font-size: 0.95rem;
     width: 100%;
+    cursor: pointer;
+}
+
+.filter-bar select option {
+    background: var(--bg-color);
+    color: var(--text-primary);
 }
 
 .filter-bar input:focus,
 .filter-bar select:focus {
     outline: none;
+    border-color: var(--accent-color);
 }
 
 .select-group {
@@ -390,9 +451,10 @@ tr:hover td {
     background: var(--card-bg);
     backdrop-filter: blur(12px);
     border: 1px solid var(--glass-border);
-    border-radius: 16px;
+    border-radius: 24px;
     padding: 32px;
-    margin-bottom: 32px;
+    margin-bottom: 40px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
 }
 
 .section-header h2 {
@@ -498,4 +560,30 @@ button[type="submit"]:hover {
     #coinForm {
         grid-template-columns: 1fr;
     }
+}
+
+/* ANIMATIONS */
+.reveal-section {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: all 0.8s cubic-bezier(0.2, 1, 0.3, 1);
+}
+
+.reveal-section.active {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+.animate-fade {
+    animation: fadeIn 1s ease forwards;
 }
