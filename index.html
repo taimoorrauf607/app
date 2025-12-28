@@ -8,6 +8,7 @@
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="stylesheet" href="style.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
 </head>
 
 <body>
@@ -44,16 +45,23 @@
                     <input type="text" id="coinName" placeholder="e.g. Bitcoin" required>
                 </div>
                 <div>
-                    <label class="card-label">Purchase Price</label>
-                    <input type="number" id="purchasePrice" placeholder="0.00" step="0.01" required>
+                    <label class="card-label">Purchase Price ($)</label>
+                    <input type="number" id="purchasePrice" placeholder="0.00" step="any" required
+                        oninput="calculateSync('price')">
                 </div>
                 <div>
-                    <label class="card-label">Live Price</label>
-                    <input type="number" id="currentPrice" placeholder="0.00" step="0.01" required>
+                    <label class="card-label">Holdings (Crypto)</label>
+                    <input type="number" id="shares" placeholder="0.0000" step="any" required
+                        oninput="calculateSync('shares')">
                 </div>
                 <div>
-                    <label class="card-label">Holdings</label>
-                    <input type="number" id="shares" placeholder="0.0000" step="0.0001" required>
+                    <label class="card-label">Investment ($)</label>
+                    <input type="number" id="investmentInput" placeholder="0.00" step="any" required
+                        oninput="calculateSync('investment')">
+                </div>
+                <div>
+                    <label class="card-label">Live Price ($)</label>
+                    <input type="number" id="currentPrice" placeholder="0.00" step="any" required>
                 </div>
                 <div>
                     <label class="card-label">Purchase Date</label>
@@ -142,7 +150,7 @@
                     <th onclick="sortTable(1)">Weight %</th>
                     <th onclick="sortTable(2)">Avg. Price</th>
                     <th onclick="sortTable(3)">Live Price</th>
-                    <th onclick="sortTable(4)">Holdings</th>
+                    <th onclick="sortTable(4)"># of shares</th>
                     <th onclick="sortTable(5)">Date</th>
                     <th onclick="sortTable(6)">Investment</th>
                     <th onclick="sortTable(7)">Current Value</th>
@@ -168,6 +176,9 @@
         let allocationChart = null;
         let valueTrendChart = null;
 
+        // Register the datalabels plugin
+        Chart.register(ChartDataLabels);
+
         function toggleTheme() {
             const isLight = document.documentElement.classList.toggle('light-theme');
             localStorage.setItem('cryptoTheme', isLight ? 'light' : 'dark');
@@ -189,6 +200,26 @@
 
         function savePortfolio() {
             localStorage.setItem('cryptoPortfolio', JSON.stringify(portfolio));
+        }
+
+        function calculateSync(type) {
+            const price = parseFloat(document.getElementById('purchasePrice').value);
+            const sharesInput = document.getElementById('shares');
+            const investmentInput = document.getElementById('investmentInput');
+
+            if (isNaN(price) || price <= 0) return;
+
+            if (type === 'shares' || type === 'price') {
+                const shares = parseFloat(sharesInput.value);
+                if (!isNaN(shares)) {
+                    investmentInput.value = (price * shares).toFixed(2);
+                }
+            } else if (type === 'investment') {
+                const investment = parseFloat(investmentInput.value);
+                if (!isNaN(investment)) {
+                    sharesInput.value = (investment / price).toFixed(6);
+                }
+            }
         }
 
         function deleteCoin(index) {
@@ -337,6 +368,26 @@
                                 usePointStyle: true,
                                 padding: 20
                             }
+                        },
+                        datalabels: {
+                            formatter: (value, ctx) => {
+                                let sum = 0;
+                                let dataArr = ctx.chart.data.datasets[0].data;
+                                dataArr.map(data => {
+                                    sum += data;
+                                });
+                                let percentage = (value * 100 / sum).toFixed(1) + "%";
+                                return percentage;
+                            },
+                            color: '#fff',
+                            font: {
+                                weight: 'bold',
+                                size: 12
+                            },
+                            textShadowColor: 'rgba(0, 0, 0, 0.5)',
+                            textShadowBlur: 4,
+                            anchor: 'center',
+                            align: 'center'
                         }
                     }
                 }
