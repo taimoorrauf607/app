@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Crypto Portfolio Tracker</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="stylesheet" href="style.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
@@ -12,11 +13,44 @@
 <body>
     <div class="container">
         <div class="header-container">
-            <h1>Crypto Portfolio Tracker</h1>
+            <div class="logo-title">
+                <img src="favicon.svg" alt="Logo" class="header-logo">
+                <h1>Crypto Portfolio Tracker</h1>
+            </div>
             <button onclick="toggleTheme()" class="theme-toggle-btn" id="themeToggle">
                 <span id="themeEmoji">🌙</span>
                 <span id="themeLabel">Dark Mode</span>
             </button>
+        </div>
+
+        <!-- Add Coin Form -->
+        <div class="form-section">
+            <div class="section-header">
+                <h2>Add New Asset</h2>
+            </div>
+            <form id="coinForm">
+                <div>
+                    <label class="card-label">Coin Name</label>
+                    <input type="text" id="coinName" placeholder="e.g. Bitcoin" required>
+                </div>
+                <div>
+                    <label class="card-label">Purchase Price</label>
+                    <input type="number" id="purchasePrice" placeholder="0.00" step="0.01" required>
+                </div>
+                <div>
+                    <label class="card-label">Live Price</label>
+                    <input type="number" id="currentPrice" placeholder="0.00" step="0.01" required>
+                </div>
+                <div>
+                    <label class="card-label">Holdings</label>
+                    <input type="number" id="shares" placeholder="0.0000" step="0.0001" required>
+                </div>
+                <div>
+                    <label class="card-label">Purchase Date</label>
+                    <input type="date" id="purchaseDate" required>
+                </div>
+                <button type="submit">Add Asset</button>
+            </form>
         </div>
 
         <!-- Filter Bar -->
@@ -34,9 +68,15 @@
             </div>
 
             <div class="filter-group select-group">
-                <label>Filter</label>
+                <label>Filter & Sort</label>
                 <select id="coinFilter" onchange="filterTable()">
                     <option value="all">All Assets</option>
+                    <option value="pl_positive">Positive P/L (%)</option>
+                    <option value="pl_negative">Negative P/L (%)</option>
+                    <option disabled>──────────</option>
+                    <option value="pl_high">Sort: Highest P/L %</option>
+                    <option value="pl_low">Sort: Lowest P/L %</option>
+                    <option disabled>──────────</option>
                 </select>
             </div>
 
@@ -105,31 +145,6 @@
         </table>
     </div>
 
-    <!-- Add Coin Form -->
-    <h2>Add New Asset</h2>
-    <form id="coinForm">
-        <div>
-            <label class="card-label">Coin Name</label>
-            <input type="text" id="coinName" placeholder="e.g. Bitcoin" required>
-        </div>
-        <div>
-            <label class="card-label">Purchase Price</label>
-            <input type="number" id="purchasePrice" placeholder="0.00" step="0.01" required>
-        </div>
-        <div>
-            <label class="card-label">Live Price</label>
-            <input type="number" id="currentPrice" placeholder="0.00" step="0.01" required>
-        </div>
-        <div>
-            <label class="card-label">Holdings</label>
-            <input type="number" id="shares" placeholder="0.0000" step="0.0001" required>
-        </div>
-        <div>
-            <label class="card-label">Purchase Date</label>
-            <input type="date" id="purchaseDate" required>
-        </div>
-        <button type="submit">Add Asset</button>
-    </form>
     </div>
 
     <script>
@@ -177,7 +192,30 @@
             const currentFilter = filterSelect.value;
             const uniqueCoins = [...new Set(portfolio.map(c => c.name))].sort();
 
-            filterSelect.innerHTML = '<option value="all">All Assets</option>';
+            // Keep the static options
+            const staticOptions = [
+                { value: 'all', text: 'All Assets' },
+                { value: 'pl_positive', text: 'Positive P/L (%)' },
+                { value: 'pl_negative', text: 'Negative P/L (%)' },
+                { value: 'pl_high', text: 'Sort: Highest P/L %' },
+                { value: 'pl_low', text: 'Sort: Lowest P/L %' }
+            ];
+
+            const existingValues = staticOptions.map(o => o.value);
+
+            filterSelect.innerHTML = '';
+            staticOptions.forEach(opt => {
+                const option = document.createElement('option');
+                option.value = opt.value;
+                option.textContent = opt.text;
+                filterSelect.appendChild(option);
+            });
+
+            const divider = document.createElement('option');
+            divider.disabled = true;
+            divider.textContent = '──────────';
+            filterSelect.appendChild(divider);
+
             uniqueCoins.forEach(coin => {
                 const option = document.createElement('option');
                 option.value = coin;
@@ -185,7 +223,7 @@
                 filterSelect.appendChild(option);
             });
 
-            filterSelect.value = uniqueCoins.includes(currentFilter) ? currentFilter : 'all';
+            filterSelect.value = (existingValues.includes(currentFilter) || uniqueCoins.includes(currentFilter)) ? currentFilter : 'all';
         }
 
         function updatePrice(index, newPrice) {
@@ -395,19 +433,41 @@
             tableBody.dataset.sortAsc = asc;
         }
 
-        // Search/filter
+        // Search/filter/sort
         function filterTable() {
             const searchFilter = document.getElementById('searchInput').value.toLowerCase();
-            const coinFilter = document.getElementById('coinFilter').value;
+            const filterValue = document.getElementById('coinFilter').value;
+            let rows = Array.from(tableBody.rows);
 
-            Array.from(tableBody.rows).forEach(row => {
+            // Handle Sorting first if requested
+            if (filterValue === 'pl_high' || filterValue === 'pl_low') {
+                rows.sort((a, b) => {
+                    const plA = parseFloat(a.cells[9].innerText.replace('%', '')) || 0;
+                    const plB = parseFloat(b.cells[9].innerText.replace('%', '')) || 0;
+                    return filterValue === 'pl_high' ? plB - plA : plA - plB;
+                });
+                rows.forEach(row => tableBody.appendChild(row));
+            }
+
+            // Apply visibility filters
+            rows.forEach(row => {
                 const coinName = row.cells[0].innerText.toLowerCase();
                 const actualName = row.cells[0].innerText.trim();
+                const plValue = parseFloat(row.cells[9].innerText.replace('%', '')) || 0;
 
                 const matchesSearch = coinName.includes(searchFilter);
-                const matchesCoin = coinFilter === 'all' || actualName.includes(coinFilter);
 
-                row.style.display = (matchesSearch && matchesCoin) ? '' : 'none';
+                let matchesFilter = true;
+                if (filterValue === 'pl_positive') {
+                    matchesFilter = plValue > 0;
+                } else if (filterValue === 'pl_negative') {
+                    matchesFilter = plValue < 0;
+                } else if (filterValue !== 'all' && filterValue !== 'pl_high' && filterValue !== 'pl_low') {
+                    // It's a specific coin filter
+                    matchesFilter = actualName.includes(filterValue);
+                }
+
+                row.style.display = (matchesSearch && matchesFilter) ? '' : 'none';
             });
         }
     </script>

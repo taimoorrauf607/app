@@ -93,6 +93,18 @@ h2 {
     margin-bottom: 0;
 }
 
+.logo-title {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.header-logo {
+    width: 48px;
+    height: 48px;
+    filter: drop-shadow(0 0 8px rgba(88, 166, 255, 0.3));
+}
+
 .theme-toggle-btn {
     background: var(--card-bg);
     border: 1px solid var(--glass-border);
@@ -329,12 +341,26 @@ tr:hover td {
     background: rgba(255, 255, 255, 0.02);
 }
 
+/* FORM SECTION */
+.form-section {
+    background: var(--card-bg);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--glass-border);
+    border-radius: 16px;
+    padding: 32px;
+    margin-bottom: 32px;
+}
+
+.section-header h2 {
+    margin: 0 0 24px;
+    font-size: 1.25rem;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
 /* FORM STYLING */
 #coinForm {
-    background: var(--card-bg);
-    padding: 32px;
-    border-radius: 16px;
-    border: 1px solid var(--glass-border);
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
     gap: 16px;
