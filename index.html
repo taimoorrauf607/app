@@ -23,8 +23,18 @@
             </button>
         </div>
 
+        <!-- Navigation Bar -->
+        <nav class="main-nav">
+            <div class="nav-links">
+                <a href="#overview">Overview</a>
+                <a href="#analytics">Analytics</a>
+                <a href="#management">Management</a>
+                <a href="#portfolio">Portfolio</a>
+            </div>
+        </nav>
+
         <!-- Add Coin Form -->
-        <div class="form-section">
+        <div class="form-section" id="management">
             <div class="section-header">
                 <h2>Add New Asset</h2>
             </div>
@@ -90,7 +100,7 @@
         </div>
 
         <!-- Dashboard Summary -->
-        <div class="dashboard">
+        <div class="dashboard" id="overview">
             <div class="card">
                 <span class="card-label">Total Investment</span>
                 <span class="card-value">$<span id="totalInvestment">0.00</span></span>
@@ -106,7 +116,7 @@
         </div>
 
         <!-- Charts Section -->
-        <div class="charts-grid">
+        <div class="charts-grid" id="analytics">
             <div class="chart-card">
                 <h3>Portfolio Allocation</h3>
                 <div class="chart-container">
@@ -124,7 +134,7 @@
     </div>
 
     <!-- Portfolio Table -->
-    <div class="table-wrapper">
+    <div class="table-wrapper" id="portfolio">
         <table id="portfolioTable">
             <thead>
                 <tr>
